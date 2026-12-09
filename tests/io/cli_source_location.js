@@ -28,7 +28,13 @@ function cli_source_location() {
     }
     // an error in a def with a ~ parameter is in this file, not in Base
     fs.writeFileSync(dep, "import Base\n\ndef total(~f: U32 -> U32, cost: U32) -> U32:\n  wrong\n");
-    return reports([dep], ":4:3", "4>|   wrong") ? 0 : 3;
+    if (!reports([dep], ":4:3", "4>|   wrong")) {
+      return 3;
+    }
+    // The checker accepts pick. The emitter needs a concrete element type.
+    fs.writeFileSync(dep, "import Base\n\ndef pick(-T: Data, a: Array<T>) -> Array<T> & T:\n  Array.get(T, a, 0)\n");
+    fs.writeFileSync(entry, "import Base\nimport ./price.bend as P\n\ndef main() -> Array<U32> & U32:\n  P.pick(U32, Array.new(U32, 4n, 7))\n");
+    return reports([entry, "-o", path.join(dir, "out.c")], ":3:11", "Location: pick") ? 0 : 4;
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

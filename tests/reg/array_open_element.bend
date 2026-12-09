@@ -1,7 +1,7 @@
 # regression witness (2ff58c0): an OPEN Array element type refuses loud
 # at emission -- one untyped segment cannot serve two representations,
 # so a generic helper over Array<T> is reported, never compiled wrong.
-# The evaluator and the JS backend run it fine.
+# Both emitters must name the definition that needs the layout.
 import Base
 
 law gcount:
@@ -29,5 +29,11 @@ law main:
 def main():
   IO.print(U32.show(main.out()))
 
-#|Error: an open Array element type
+#|Error:
+#|- message  : an open Array element type
+#|Location: gcount
+#| 8 |   for -T: Type
+#| 9>|   for  a: Array<T>
+#|   |                 ^
+#|10 |   U32
 #|exit 1

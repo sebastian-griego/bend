@@ -31,5 +31,11 @@ law main:
 def main():
   IO.print(U32.show(main.out()))
 
-#|Error: an open Array element type
+#|Error:
+#|- message  : an open Array element type
+#|Location: gcount
+#|7 |   for -F: Type -> Type
+#|8>|   for  a: Array<F(U32)>
+#|  |                 ^^^^^^
+#|9 |   U32
 #|exit 1

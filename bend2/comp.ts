@@ -716,8 +716,10 @@ function lay_of(A: HTerm | null): Lay {
 function lay_el(A: HTerm | null): Lay {
   const t = ty_wnf(A);
   if (t?.$ !== "ADT") {
-    return ty_tag(t, "All Eql Typ Qnt") ? BOX
-      : die("an open Array element type");
+    if (ty_tag(t, "All Eql Typ Qnt")) return BOX;
+    const k = FL.unit!.name.replace(/^spin /, "");
+    throw Bend.Err(FL.book, Bend.ctx_nil(), "an open Array element type",
+      undefined, A?.s ?? tld_of(k).T.s, k);
   }
   const tld = tld_of(t.k);
   return lay_of(tld?.$ === "ADT" && tld.c[0] ? tele_unbind(tld.c[0].T).ret : A);
